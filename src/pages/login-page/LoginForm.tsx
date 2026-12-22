@@ -121,7 +121,7 @@ const LoginForm = ({ openForgotpassword }: LoginFormType) => {
                   <Field
                     w="full"
                     invalid={!!errors.identifier}
-                    label="Flat No / Email / Phone"
+                    label="Email"
                     errorText={errors.identifier?.message}
                   >
                     <InputGroup w="full" startElement={<LuHouse />}>

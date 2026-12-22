@@ -1,0 +1,24 @@
+.crmApp {
+  .addPaymentContainer .addRemoveicon span {
+    font-size: 1.5em !important;
+    cursor: pointer;
+  }
+
+  .addPaymentContainer .addRemoveicon span:first-child {
+    color: light-dark(var(--GREEN), var(--GREEN));
+  }
+
+  .addPaymentContainer .addRemoveicon span:last-child {
+    color: light-dark(var(--RED), var(--RED));
+  }
+
+  /* mdeia qurey */
+  @media (min-width: 648px) {
+    .coinSvg .coin {
+      width: 12em;
+    }
+    .paymentsMain .paymentTransections {
+      flex-direction: row;
+    }
+  }
+}

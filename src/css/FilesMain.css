@@ -1,0 +1,16 @@
+.crmApp {
+  /* path container */
+  .pathContainer {
+    padding: 0.5em;
+    font-weight: 500;
+    gap: 5px !important;
+  }
+
+  .separator {
+    padding: 0 0.5em 0 0.5em;
+  }
+
+  .ellipsis {
+    cursor: pointer;
+  }
+}

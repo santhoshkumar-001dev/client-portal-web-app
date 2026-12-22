@@ -1,0 +1,9 @@
+.crmApp {
+  /* files show */
+  .icon {
+    width: 20px;
+  }
+  .rowSelected {
+    background-color: light-dark(aliceblue, #084123) !important;
+  }
+}

@@ -1,0 +1,72 @@
+# =========================
+# Logs
+# =========================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+firebase-debug.log*
+firebase-debug.*.log*
+
+# =========================
+# Node / Dependencies
+# =========================
+node_modules/
+
+# =========================
+# Build Outputs (Vite)
+# =========================
+dist/
+dist-ssr/
+build/
+
+# =========================
+# Environment Variables
+# =========================
+.env
+# .env.*
+*.local
+*.production
+
+# =========================
+# Firebase
+# =========================
+.firebase/
+
+# =========================
+# Coverage / Testing
+# =========================
+coverage/
+.nyc_output/
+
+# =========================
+# Cache / Misc
+# =========================
+.npm
+.eslintcache
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Editor / IDE
+# =========================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# =========================
+# Optional (Security / Custom)
+# =========================
+# Hide Firebase config keys (only if needed)

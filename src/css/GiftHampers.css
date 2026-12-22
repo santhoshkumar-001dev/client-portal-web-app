@@ -1,0 +1,49 @@
+.crmApp {
+  .cardContainer {
+    cursor: pointer;
+  }
+
+  .cardContainer:hover {
+    transform: scale(1.01);
+    z-index: 10;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  .cardContainer:hover .imagAvator {
+    transform: scale(1.1);
+  }
+
+  .card {
+    padding: 0.5em;
+  }
+
+  .cardList {
+    width: 100%;
+    padding-top: 0.5em;
+  }
+
+  .card .title {
+    font-size: 1em;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+  }
+
+  .card .title .icon {
+    color: var(--BLUE);
+  }
+
+  .imagAvator {
+    background-color: transparent;
+  }
+
+  .cardList .listItem {
+    text-align: end;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8em;
+  }
+}

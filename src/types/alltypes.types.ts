@@ -8,6 +8,63 @@ export type ActiveProjectType = {
   location: string;
 };
 
+export type RevisitStatus =
+  | "pending"
+  | "requested"
+  | "rescheduled"
+  | "scheduled"
+  | "cancelled"
+  | "rejected"
+  | "completed";
+
+export interface RevisitDataType {
+  bookingId?: string;
+  clientName?: string;
+  createdAt?: string;
+  createdBy?: string;
+  id?: string;
+  token?: string;
+  visitNo: number | string;
+  unitNo?: string;
+  status: RevisitStatus;
+
+  createdBySoftware: "CRM" | "CUSTOMER" | boolean;
+
+  requestedData: {
+    visitDate?:string;
+    visitTime?:string;
+    date: string;
+    time: string;
+    remarks: string;
+  };
+
+  reScheduled?: {
+    reScheduledVisitDate: string;
+    reScheduledVisitTime: string;
+    rescheduledRemarks: string;
+    rescheduledBy: string;
+    rescheduledAt?: string;
+  } | null;
+
+  rejectedData?: {
+    remarks: string;
+    rejectedBy: string;
+    rejectedAt?: string;
+  } | null;
+
+  cancelledData?: {
+    cancelledAt?: string;
+    remarks: string;
+    cancelledBy: string;
+  } | null;
+
+  completedData?: {
+    completedAt: string;
+    completedBy: string;
+    remarks: string;
+  } | null;
+}
+
 export interface CustomerAppTabsType {
   name: string;
   route: string;
@@ -118,8 +175,7 @@ export interface CustomerVerifyOtpRequest {
 export type CustomerVerifyOtpResponse = CustomerLoginResponse;
 
 // Reset password request
-export interface CustomerResetPasswordRequest
-  extends CustomerVerifyOtpRequest {
+export interface CustomerResetPasswordRequest extends CustomerVerifyOtpRequest {
   newPassword: string;
 }
 
@@ -146,16 +202,13 @@ export type CustomerLogoutResponse = CustomerAuthMessageResponse;
 export type CustomerLogoutAllResponse = CustomerAuthMessageResponse;
 
 // Change password response
-export type CustomerChangePasswordResponse =
-  CustomerAuthMessageResponse;
+export type CustomerChangePasswordResponse = CustomerAuthMessageResponse;
 
 // Reset password response
-export type CustomerResetPasswordResponse =
-  CustomerAuthMessageResponse;
+export type CustomerResetPasswordResponse = CustomerAuthMessageResponse;
 
 // Current customer response
 export type CustomerMeResponse = CustomerProfile;
-
 
 /* =========================================
    CUSTOMER PORTAL — COMMON TYPES
@@ -211,6 +264,8 @@ export interface CustomerBookingListItem {
   paidAmount: number;
   balanceAmount: number | null;
   paidPercent: number | null;
+  isCustomizationFeasibilityChecked?: boolean;
+  selectedScheme?: boolean;
 }
 
 export type CustomerBookingsResponse = CustomerBookingListItem[];
@@ -583,6 +638,7 @@ export interface NotificationType {
   message: string;
   isRead: boolean;
   createdAt: string;
+  paymentDocId?: string | null;
 }
 
 export interface GetNotificationsReturnType {
@@ -619,10 +675,7 @@ export interface CustomerPortalMessageResponse {
 // Customer Portal - Manage Flat
 // ============================================
 
-export type CustomerRequestType =
-  | "FLAT_SWAP"
-  | "FLAT_CANCEL"
-  | "FLAT_REVISIT";
+export type CustomerRequestType = "FLAT_SWAP" | "FLAT_CANCEL" | "FLAT_REVISIT";
 
 export type CustomerRequestStatus =
   | "PENDING"
@@ -778,10 +831,7 @@ export interface CreateCustomerReferralResponse {
   };
 }
 
-export type CustomerReferralStatus =
-  | "RECEIVED"
-  | "IN_PROGRESS"
-  | "BOOKED";
+export type CustomerReferralStatus = "RECEIVED" | "IN_PROGRESS" | "BOOKED";
 
 export interface CustomerReferral {
   id: string;

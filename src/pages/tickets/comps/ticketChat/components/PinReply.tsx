@@ -2,8 +2,15 @@ import { Box, Float, Icon, Text, VStack } from "@chakra-ui/react";
 import { type Dispatch, type SetStateAction } from "react";
 import { LuX } from "react-icons/lu";
 import FilesComp from "../fileComp/FilesComp";
-import type { ChatType } from "@/types/ticketChatType";
 import { useAuth } from "@/hooks/AuthProvider";
+import type { ChatFileDetailsType } from "@/pages/customization/utils/types";
+
+export interface ChatType {
+  token: string;
+  userName: string;
+  message: string;
+  fileDetails?: ChatFileDetailsType[] | null;
+}
 
 const PinReply = ({
   pinReply,

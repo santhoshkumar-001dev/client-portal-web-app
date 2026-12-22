@@ -7,7 +7,6 @@ import { BsDatabaseX } from "react-icons/bs";
 import type {
   ColDef,
   RowClickedEvent,
-  RowSelectionOptions,
 } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 
@@ -36,7 +35,6 @@ const TicketsPage = () => {
   );
 
   const [tickets, setTickets] = useState<TicketType[]>([]);
-  const [selectedRow, setSelectedRow] = useState<TicketType | null>(null);
   const [modalOpen, setModalOpen] = useState<TicketType | null>(null);
   const [rowDefs, setRowDefs] = useState<TicketType[]>([]);
 
@@ -70,7 +68,6 @@ const TicketsPage = () => {
 
       setTickets(response.data);
       setRowDefs(response.data);
-      setSelectedRow(null);
     } catch (err) {
       showErrorToast(err);
       setError(true);

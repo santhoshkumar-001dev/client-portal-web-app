@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   Box,
   Center,
@@ -17,78 +17,80 @@ import {
 import { BsFiletypeXlsx, BsFiletypePdf } from "react-icons/bs";
 import { LuChevronLeft, LuChevronRight, LuEye, LuFile } from "react-icons/lu";
 import { useAuth } from "@/hooks/AuthProvider";
-import type { FileDetailsType } from "@/types/ticketChatType";
+import type { ChatFileDetailsType } from "@/pages/customization/utils/types";
 
-const FilesComp = ({ filesData }: { filesData: FileDetailsType[] }) => {
+const FilesComp = ({ filesData }: { filesData: ChatFileDetailsType[] }) => {
   const { isDark } = useAuth();
   const [activePrev, setActivePrev] = useState<number | null>(null);
 
   return (
-    <Box w={"full"}>
-      <HStack flexWrap={"wrap"} gap={1}>
-        {filesData.map((file: FileDetailsType, i) => {
-          if (!file.url) {
-            return <LocalFilePreview file={file} key={i} />;
-          }
-
+    <Box w="full">
+      <HStack flexWrap="wrap" gap={1}>
+        {filesData.map((file, i) => {
           if (file.fileType.startsWith("image/")) {
             return (
               <Box
                 key={i}
-                minW={"60px"}
-                minH={"60px"}
-                maxW={"140px"}
-                maxH={"140px"}
-                w={"100px"}
-                h={"100px"}
-                rounded={"lg"}
-                border={"1px solid #ccc"}
-                overflow={"hidden"}
+                minW="60px"
+                minH="60px"
+                maxW="140px"
+                maxH="140px"
+                w="100px"
+                h="100px"
+                rounded="lg"
+                border="1px solid #ccc"
+                overflow="hidden"
                 _hover={{ scale: 1.1, opacity: 0.8 }}
-                transition={"300ms"}
-                cursor={"pointer"}
+                transition="300ms"
+                cursor="pointer"
                 onClick={() => setActivePrev(i + 1)}
               >
-                <Image src={file.url} w={"100%"} loading="lazy" h={"full"} />
+                <Image
+                  src={file.url}
+                  w="100%"
+                  h="full"
+                  objectFit="cover"
+                  loading="lazy"
+                />
               </Box>
             );
           }
 
-          const fileType = file.fileType.split("/")[1];
+          const fileType = file.fileType.split("/")[1] || file.fileType;
 
           return (
             <Box
               key={i}
-              minW={"60px"}
-              minH={"60px"}
-              maxW={"140px"}
-              maxH={"140px"}
-              w={"100px"}
-              h={"100px"}
+              minW="60px"
+              minH="60px"
+              maxW="140px"
+              maxH="140px"
+              w="100px"
+              h="100px"
               p={2}
               bg={isDark ? "gray.600" : "gray.200"}
               _hover={{ bg: isDark ? "gray.600" : "gray.400" }}
-              rounded={"lg"}
+              rounded="lg"
               asChild
             >
-              <a href={file.url} target="_blank">
-                <Center h={"full"}>
+              <a href={file.url} target="_blank" rel="noopener noreferrer">
+                <Center h="full">
                   <VStack gap={0}>
                     <Icon
                       as={
-                        fileType == "xlsx"
+                        fileType === "xlsx"
                           ? BsFiletypeXlsx
-                          : fileType == "pdf"
+                          : fileType === "pdf"
                             ? BsFiletypePdf
                             : LuFile
                       }
-                      size={"2xl"}
+                      size="2xl"
                     />
                     <Text
                       fontSize={10}
                       fontWeight={500}
-                      textWrap={"wrap"}
-                      w={"60px"}
+                      textWrap="wrap"
+                      w="60px"
                       lineHeight={1}
                     >
                       {file.fileName}
@@ -102,7 +104,8 @@ const FilesComp = ({ filesData }: { filesData: FileDetailsType[] }) => {
             </Box>
           );
         })}
-        {activePrev && activePrev >= 0 && (
+
+        {activePrev !== null && (
           <FilePreview
             setActivePrev={setActivePrev}
             defaultActive={activePrev}
@@ -122,7 +125,7 @@ const FilePreview = ({
 }: {
   defaultActive: number;
   setActivePrev: Dispatch<SetStateAction<number | null>>;
-  filesData: FileDetailsType[];
+  filesData: ChatFileDetailsType[];
 }) => {
   const [activeIndex, setActiveIndex] = useState(defaultActive - 1);
   const { isDark } = useAuth();
@@ -142,11 +145,7 @@ const FilePreview = ({
     }
   };
 
-  const [activeFile, setActiveFile] = useState(filesData[activeIndex]);
-
-  useEffect(() => {
-    setActiveFile(filesData[activeIndex]);
-  }, [activeIndex]);
+  const activeFile = filesData[activeIndex];
 
   const fileType = activeFile.fileType.split("/")[1];
 
@@ -289,65 +288,6 @@ const FilePreview = ({
         </Dialog.Positioner>
       </Portal>
     </Dialog.Root>
-  );
-};
-
-// ***************** Local File Preview ************************
-const LocalFilePreview = ({ file }: { file: any }) => {
-  const fileUrl = URL.createObjectURL(file);
-
-  if (file.type.startsWith("image/")) {
-    return <img src={fileUrl} alt={file.name} width={150} />;
-  }
-
-  if (file.type === "application/pdf") {
-    return <iframe src={fileUrl} width="300" height="400" title={file.name} />;
-  }
-
-  if (file.type.startsWith("video/")) {
-    return <video src={fileUrl} controls width={300} />;
-  }
-
-  if (file.type.startsWith("audio/")) {
-    return <audio src={fileUrl} controls />;
-  }
-
-  const fileType = file.type;
-
-  return (
-    <Box
-      w={"100px"}
-      h={"100px"}
-      bg={"gray.200"}
-      _hover={{ bg: "gray.400" }}
-      rounded={"lg"}
-      asChild
-      textWrap={"wrap"}
-    >
-      {/* <a href={fileUrl} target="_blank"  download={file.name}> */}
-      <a href={fileUrl} download={true} target="_blank">
-        <Center h={"full"}>
-          <VStack gap={2}>
-            <Icon
-              as={
-                fileType == "xlsx"
-                  ? BsFiletypeXlsx
-                  : fileType == "pdf"
-                    ? BsFiletypePdf
-                    : LuFile
-              }
-              size={"2xl"}
-            />
-            <Text fontSize={10} fontWeight={500} w={"100px"} truncate>
-              {file.name}
-            </Text>
-            {/* <Text fontSize={8} fontWeight={500}>
-                     
-                    </Text> */}
-          </VStack>
-        </Center>
-      </a>
-    </Box>
   );
 };
 

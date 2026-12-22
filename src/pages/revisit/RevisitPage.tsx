@@ -1,92 +1,62 @@
+
+/* eslint-disable react-refresh/only-export-components */
+
 import { Box, Grid } from "@chakra-ui/react";
 import { motion } from "motion/react";
 import {
   createContext,
   useContext,
-  useEffect,
   useState,
   type Dispatch,
   type SetStateAction,
 } from "react";
+
+import type { RevisitDataType } from "@/types/alltypes.types";
+
 import RequestRevisitModal from "./modals/RequestRevisitModal";
-import useFetchingStateHook from "@/hooks/useFetchingStateHook";
-import { RevisitformatterFunc, showErrorToast } from "@/utils/HelperFunctions";
-import type {
-  BACKEND_VISIT_KEYS,
-  RevisitActiveModalStateType,
-  RevisitDataType,
-} from "@/types/revisit";
-import VisitCard from "./components/VisitCard";
 import AcceptRevisitModal from "./modals/AcceptRevisitModal";
 import RejectRevisitModal from "./modals/RejectRevisitModal";
 import CancelRevisitModal from "./modals/CancelRevisitModal";
+
+import VisitCard from "./components/VisitCard";
 import RevisitEmpty from "./components/RevisitEmpty";
-import ErrorPage from "@/lib/errorBoundary/ErrorPage";
-import ReVisitPageHeader from "./components/ReVisitPageHeader";
-// import { dummyRevisitData } from "@/utils/helperData";
 import RevisitGridSkeleton from "./components/RevisitGridSkeleton";
-import { customerPortalAxiosInstance } from "@/lib/axios/crmAxiosInstance";
-import { useAuth } from "@/hooks/AuthProvider";
-import { useBookingData } from "@/hooks/BookingDataProvider";
+import ReVisitPageHeader from "./components/ReVisitPageHeader";
+
+// ================= LOCAL TYPES =================
+
+type RevisitActiveModalStateType =
+  | null
+  | { type: "request" }
+  | { type: "accept"; data: RevisitDataType }
+  | { type: "reject"; data: RevisitDataType }
+  | { type: "cancel"; data: RevisitDataType };
 
 interface RevisitContextType {
   remainingRevisits: number | undefined;
-  setActiveModalState: Dispatch<SetStateAction<RevisitActiveModalStateType>>;
+  setActiveModalState: Dispatch<
+    SetStateAction<RevisitActiveModalStateType>
+  >;
   revisitData: RevisitDataType[];
   setRevisitData: Dispatch<SetStateAction<RevisitDataType[]>>;
   loading: boolean;
 }
 
-const RevisitContext = createContext<null | RevisitContextType>(
-  {} as RevisitContextType,
-);
+const RevisitContext = createContext<RevisitContextType | null>(null);
 
 const MotionGrid = motion.create(Grid);
 
+// ================= MAIN COMPONENT =================
+
 const RevisitPage = () => {
-  //* Contexts
-  const { token } = useAuth();
-  const { userBookingToken, userBookingData } = useBookingData();
-  const { visitRemaining: remainingRevisits } = userBookingData;
-
-  //* Hooks
-  const { loading, setLoading, error, setError } = useFetchingStateHook();
-
-  // * States
   const [revisitData, setRevisitData] = useState<RevisitDataType[]>([]);
+  const [loading] = useState(false);
+
   const [activeModalState, setActiveModalState] =
     useState<RevisitActiveModalStateType>(null);
 
-  // * Revisit Data Fetcher
-  const fetchData = async () => {
-    try {
-      const response = await customerPortalAxiosInstance.get<
-        BACKEND_VISIT_KEYS[]
-      >(`/visit/request/${userBookingToken}?auth=${token}`);
-      if (response.status == 200) {
-        // const data = await dummyFetch(dummyRevisitData, 1500);
-
-        const formattedData: RevisitDataType[] = response.data.map((rd) => {
-          return RevisitformatterFunc(rd);
-        });
-        setRevisitData(formattedData);
-      }
-    } catch (err) {
-      setError(true);
-      showErrorToast(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // * Effect For fetching Data
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  if (error) {
-    return <ErrorPage title="Error Occured while fetching Revisit details" />;
-  }
+  // Temporary static value until API integration.
+  const remainingRevisits = 0;
 
   return (
     <RevisitContext.Provider
@@ -99,21 +69,26 @@ const RevisitPage = () => {
       }}
     >
       <Box
-        w={"full"}
-        h={"full"}
-        overflow={"auto"}
-        display={"flex"}
-        flexDir={"column"}
-        gap={"4"}
+        w="full"
+        h="full"
+        overflow="auto"
+        display="flex"
+        flexDir="column"
+        gap={4}
       >
         <ReVisitPageHeader />
+
         {loading ? (
           <RevisitGridSkeleton />
         ) : revisitData.length > 0 ? (
           <MotionGrid
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5, ease: "easeInOut" }}
+            transition={{
+              delay: 0.2,
+              duration: 0.5,
+              ease: "easeInOut",
+            }}
             py={4}
             gap={6}
             templateColumns={{
@@ -123,30 +98,35 @@ const RevisitPage = () => {
               xl: "repeat(3,1fr)",
             }}
           >
-            {revisitData.map((visit, i) => {
-              return <VisitCard visit={visit} key={i} />;
-            })}
+            {revisitData.map((visit) => (
+              <VisitCard visit={visit} key={visit.id} />
+            ))}
           </MotionGrid>
         ) : (
           <RevisitEmpty />
         )}
 
-        {activeModalState?.type == "request" && (
-          <RequestRevisitModal closeModal={() => setActiveModalState(null)} />
+        {activeModalState?.type === "request" && (
+          <RequestRevisitModal
+            closeModal={() => setActiveModalState(null)}
+          />
         )}
-        {activeModalState?.type == "accept" && (
+
+        {activeModalState?.type === "accept" && (
           <AcceptRevisitModal
             data={activeModalState.data}
             closeModal={() => setActiveModalState(null)}
           />
         )}
-        {activeModalState?.type == "reject" && (
+
+        {activeModalState?.type === "reject" && (
           <RejectRevisitModal
             data={activeModalState.data}
             closeModal={() => setActiveModalState(null)}
           />
         )}
-        {activeModalState?.type == "cancel" && (
+
+        {activeModalState?.type === "cancel" && (
           <CancelRevisitModal
             data={activeModalState.data}
             closeModal={() => setActiveModalState(null)}
@@ -159,6 +139,14 @@ const RevisitPage = () => {
 
 export default RevisitPage;
 
+// ================= CONTEXT HOOK =================
+
 export const useRevisitContext = () => {
-  return useContext(RevisitContext) as RevisitContextType;
+  const context = useContext(RevisitContext);
+
+  if (!context) {
+    throw new Error("useRevisitContext must be used inside RevisitPage");
+  }
+
+  return context;
 };

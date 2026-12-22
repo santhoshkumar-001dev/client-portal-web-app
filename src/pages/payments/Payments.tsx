@@ -1,9 +1,9 @@
-
 import { memo, useEffect, useState } from "react";
 import {
   Badge,
   Box,
   Button as ChakraButton,
+  chakra,
   HStack,
   Image,
   SimpleGrid,
@@ -11,8 +11,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { FaFilePdf, FaInfoCircle } from "react-icons/fa";
-import { IoMdArrowDropdown } from "react-icons/io";
+import { FaFilePdf } from "react-icons/fa";
 
 import {
   DialogBody,
@@ -79,10 +78,10 @@ const isPdfFile = (file: PaymentPreviewFile) =>
 
 const Payments = memo(() => {
   const { bookings, selectedBookingId, selectedBooking } = useBookingData();
-
   const [loading, setLoading] = useState(false);
-  const [payments, setPayments] =
-    useState<CustomerPaymentsResponse | null>(null);
+  const [payments, setPayments] = useState<CustomerPaymentsResponse | null>(
+    null,
+  );
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -162,12 +161,7 @@ const Payments = memo(() => {
   }
 
   return (
-    <Box
-      w="full"
-      h="full"
-      p={{ base: "2", sm: "4" }}
-      overflow="auto"
-    >
+    <Box w="full" h="full" p={{ base: "2", sm: "4" }} overflow="auto">
       <Transactions
         payments={payments}
         unitNumber={selectedBooking.unit?.unitNumber}
@@ -184,15 +178,10 @@ export default Payments;
 // No Payment State
 // ============================================
 
-const NotPayment = ({
-  bookedDate,
-}: {
-  bookedDate?: string | null;
-}) => {
+const NotPayment = ({ bookedDate }: { bookedDate?: string | null }) => {
   const bookingDate = bookedDate ? new Date(bookedDate) : null;
 
-  const validBookingDate =
-    bookingDate && !Number.isNaN(bookingDate.getTime());
+  const validBookingDate = bookingDate && !Number.isNaN(bookingDate.getTime());
 
   const diffInDays = validBookingDate
     ? Math.max(
@@ -268,9 +257,7 @@ const Transactions = ({
             </Text>
 
             {unitNumber && (
-              <Badge colorPalette="green">
-                Unit No. {unitNumber}
-              </Badge>
+              <Badge colorPalette="green">Unit No. {unitNumber}</Badge>
             )}
           </HStack>
         </HStack>
@@ -367,9 +354,7 @@ const PaymentTotals = ({
           </Text>
 
           <Text fontSize="sm" fontWeight="700" color="green.600">
-            {totals.paidPercent == null
-              ? "-"
-              : `${totals.paidPercent}%`}
+            {totals.paidPercent == null ? "-" : `${totals.paidPercent}%`}
           </Text>
         </HStack>
 
@@ -414,12 +399,7 @@ const TransactionTable = ({
 }) => {
   return (
     <Box w="full" overflowX="auto">
-      <Table.Root
-        size="sm"
-        variant="outline"
-        interactive
-        minW="1000px"
-      >
+      <Table.Root size="sm" variant="outline" interactive minW="1000px">
         <Table.Header>
           <Table.Row>
             <Table.ColumnHeader>S.No</Table.ColumnHeader>
@@ -461,8 +441,7 @@ const TransactionRow = ({
   transaction: CustomerPaymentTransaction;
   index: number;
 }) => {
-  const isUnderVerification =
-    transaction.status === "UNDER_VERIFICATION";
+  const isUnderVerification = transaction.status === "UNDER_VERIFICATION";
 
   const paymentFiles = (transaction.files ?? []) as PaymentPreviewFile[];
 
@@ -566,10 +545,7 @@ const FilePreviewButton = ({
       </ChakraButton>
 
       {open && (
-        <FilePreviewDialog
-          files={files}
-          onClose={() => setOpen(false)}
-        />
+        <FilePreviewDialog files={files} onClose={() => setOpen(false)} />
       )}
     </>
   );
@@ -588,7 +564,7 @@ const FilePreviewDialog = ({
   onClose: () => void;
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-
+  const AnchorButton = chakra("a");
   const activeFile = files[activeIndex];
 
   const previousFile = () => {
@@ -621,9 +597,7 @@ const FilePreviewDialog = ({
           <VStack align="stretch" gap="2">
             <HStack justify="space-between" pr="8">
               <VStack align="start" gap="0">
-                <DialogTitle fontSize="md">
-                  File Preview
-                </DialogTitle>
+                <DialogTitle fontSize="md">File Preview</DialogTitle>
 
                 <Text fontSize="xs" color="gray.500">
                   {activeFile.fileName}
@@ -662,11 +636,7 @@ const FilePreviewDialog = ({
           overflow="hidden"
         >
           <VStack w="full" h="full" gap="3">
-            <HStack
-              w="full"
-              justify="space-between"
-              flexShrink={0}
-            >
+            <HStack w="full" justify="space-between" flexShrink={0}>
               <ChakraButton
                 size="sm"
                 variant="outline"
@@ -722,40 +692,48 @@ const FilePreviewDialog = ({
                     Preview is not available for this file type.
                   </Text>
 
-                  <ChakraButton
-                    as="a"
+                  <AnchorButton
                     href={activeFile.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     colorPalette="blue"
-                    size="sm"
+                    fontSize="sm"
+                    fontWeight="medium"
+                    px="3"
+                    py="2"
+                    borderRadius="md"
+                    bg="blue.500"
+                    color="white"
+                    _hover={{ bg: "blue.600" }}
                   >
                     Open File
-                  </ChakraButton>
+                  </AnchorButton>
                 </VStack>
               )}
             </Box>
 
-            <HStack
-              w="full"
-              justify="space-between"
-              flexShrink={0}
-            >
+            <HStack w="full" justify="space-between" flexShrink={0}>
               <Text fontSize="xs" color="gray.500">
                 {activeFile.fileType}
               </Text>
 
-              <ChakraButton
-                as="a"
+              <AnchorButton
                 href={activeFile.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                size="sm"
-                colorPalette="blue"
-                variant="outline"
+                fontSize="sm"
+                fontWeight="medium"
+                px="3"
+                py="2"
+                borderWidth="1px"
+                borderColor="blue.500"
+                borderRadius="md"
+                color="blue.500"
+                _hover={{ bg: "blue.50" }}
+                _dark={{ _hover: { bg: "gray.800" } }}
               >
                 Open in New Tab
-              </ChakraButton>
+              </AnchorButton>
             </HStack>
           </VStack>
         </DialogBody>

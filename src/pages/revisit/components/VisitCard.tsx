@@ -1,4 +1,3 @@
-import type { RevisitDataType } from "@/types/revisit";
 import {
   Badge,
   Button,
@@ -12,6 +11,7 @@ import StatusBadge from "./StatusBadge";
 import { useRevisitContext } from "../RevisitPage";
 import ActionDetailsBlock from "./ActionDetailsBlock";
 import DateTimeInfoComp from "./DateTimeInfoComp";
+import type { RevisitDataType } from "@/types/alltypes.types";
 
 const VisitCard = ({ visit }: { visit: RevisitDataType }) => {
   const { setActiveModalState } = useRevisitContext();
@@ -23,6 +23,7 @@ const VisitCard = ({ visit }: { visit: RevisitDataType }) => {
     cancelled: "gray",
     rejected: "red",
     completed: "green",
+    pending: "",
   };
 
   return (

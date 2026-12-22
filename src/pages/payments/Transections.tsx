@@ -10,12 +10,12 @@ import { GrDocumentPdf } from "react-icons/gr";
 import { useBookingData } from "@/hooks/BookingDataProvider";
 import type {
   BookingsTabData,
-  PaymentDetailsType,
   PaymentTransectionType,
   TransectionTableDataType,
 } from "@/utils/crmTypes";
 import { LuHouse } from "react-icons/lu";
 import PdfDownloadeModel from "./comps/PdfDownloadeModel";
+import { dataConstructing } from "@/utils/dataConstructing";
 
 export type FlatValuesTypes = {
   totalFlatValue: number;
@@ -23,71 +23,6 @@ export type FlatValuesTypes = {
   totalAmountReceived: number;
   agreementBalanceAmount: number;
   totalBalanceAmount: number;
-};
-
-export const dataConstructing = (payArr: PaymentTransectionType[]) => {
-  const tableArr: TransectionTableDataType[] = [];
-
-  payArr?.forEach((item: PaymentTransectionType) => {
-    item?.paymentDetails?.forEach((tran: PaymentDetailsType) => {
-      const pushObj = {
-        // common details
-        // arrayIdx: i,
-        // pureData: tran,
-        totalBalancePayable: item?.balancePayable,
-        balancePayable: tran["balancePayable"],
-        bookingid: item?.bookingid,
-        createdAt: item?.createdAt,
-        currentAssignee: item?.currentAssignee,
-        isScheduledPayment: item?.isScheduledPayment,
-        paidBy: item?.paidBy,
-        paidOn: item?.paidOn,
-        paymentCount: item?.paymentCount,
-        paymentStatus: item?.paymentStatus,
-        paymentamount: item?.paymentamount,
-        postSalesExec: item?.postSalesExec,
-        receivedFrom: item?.receivedFrom,
-        token: item?.token,
-        totalCost: item?.totalCost,
-        unitNo: item?.unitNo,
-        project: item?.project,
-        tallyNo: item?.tallyNo,
-        paymentAddedBy: item?.paymentAddedBy,
-        accountsApprovedBy: item?.accountsApprovedBy,
-        accountsApprovedOn: item?.accountsApprovedOn,
-        paymentAddedOn: item?.paymentAddedOn,
-        // tallyDate: item?.tallyDate,
-
-        // nested payments
-
-        // 1. basic
-        amount: tran["amount"],
-        date: tran["date"],
-        files: tran["fileDetails"],
-        paymentReceiptFiles: item["paymentReceiptFiles"],
-        type: tran["paymentType"],
-
-        // 2. card
-        bankName: tran["bankName"],
-        cardNo: tran["cardNo"],
-        invoiceNo: tran["invoiceNo"],
-        nameOnCard: tran["nameOnCard"],
-        typeOfCard: tran["typeOfCard"],
-
-        // 3. cheque
-        chequeDate: tran["chequeDate"],
-        chequeGivenName: tran["chequeGivenName"],
-        chequeNo: tran["chequeNo"],
-        ddNo: tran["ddNo"],
-
-        // 4. upi & online transefer
-        referNo: tran["transactionReferenceNo"],
-      };
-
-      tableArr.push(pushObj);
-    });
-  });
-  return tableArr;
 };
 
 export type TransectionControlType = {
@@ -190,9 +125,9 @@ const Transections = memo((props: { bookingData: BookingsTabData }) => {
       overflow={"hidden"}
       mb={10}
     >
-      {!givenData ? (
-        <VStack w={"full"} h={"full"} justify={"center"} alignItems={"center"}>
-          <Text color={"red"}>Data Not Found</Text>
+      {givenData.length === 0 ? (
+        <VStack w="full" h="full" justify="center" alignItems="center">
+          <Text color="red">Data Not Found</Text>
         </VStack>
       ) : (
         <VStack w={"full"}>
@@ -235,12 +170,18 @@ const Transections = memo((props: { bookingData: BookingsTabData }) => {
             <FilesPreviewModel files={transectionData} close={setControl} />
           ) : null} */}
 
-          {control?.pdfDownloadModel ? (
+          {control.pdfDownloadModel && (
             <PdfDownloadeModel
-              close={setControl}
+              onClose={() =>
+                setControl((prev) => ({
+                  ...prev,
+                  pdfDownloadModel: false,
+                }))
+              }
+              bookingData={bookingData}
               transectionData={transectionData}
             />
-          ) : null}
+          )}
         </VStack>
       )}
     </VStack>

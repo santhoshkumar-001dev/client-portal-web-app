@@ -1,5 +1,5 @@
+
 import { useBookingData } from "@/hooks/BookingDataProvider";
-import { CustomerPortalService } from "@/services/allservices.service";
 import {
   Badge,
   Button,
@@ -54,6 +54,14 @@ const initialFormData: ReferenceFormData = {
   remarks: "",
 };
 
+// Temporary dummy projects
+const DUMMY_PROJECTS: ProjectOption[] = [
+  { id: "project-1", name: "Green Valley Residency" },
+  { id: "project-2", name: "Royal Gardens" },
+  { id: "project-3", name: "Skyline Towers" },
+  { id: "project-4", name: "Sunrise Apartments" },
+];
+
 const ReferenceModal: React.FC<ReferenceModalProps> = ({
   open,
   setOpen,
@@ -61,15 +69,17 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
 }) => {
   const { selectedBookingId } = useBookingData();
 
-  const [formData, setFormData] = useState<ReferenceFormData>(initialFormData);
+  const [formData, setFormData] =
+    useState<ReferenceFormData>(initialFormData);
+
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [loading, setLoading] = useState(false);
-  const [projectsLoading, setProjectsLoading] = useState(false);
 
   const [errors, setErrors] = useState<
     Partial<Record<keyof ReferenceFormData, string>>
   >({});
 
+  // Temporary local project loading instead of getProjects API
   useEffect(() => {
     if (!open) {
       setFormData(initialFormData);
@@ -77,23 +87,7 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
       return;
     }
 
-    const fetchProjects = async () => {
-      setProjectsLoading(true);
-
-      try {
-        // Replace this with your actual projects service method.
-        // Expected response: [{ id: string, name: string }]
-        const response = await CustomerPortalService.getProjects();
-        setProjects(response);
-      } catch (error) {
-        console.error("Failed to fetch projects:", error);
-        toast.error("Unable to load projects.");
-      } finally {
-        setProjectsLoading(false);
-      }
-    };
-
-    fetchProjects();
+    setProjects(DUMMY_PROJECTS);
   }, [open]);
 
   const handleChange = (
@@ -151,7 +145,8 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
     setOpen(false);
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  // Temporary local submit instead of createCustomerReferral API
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!validateForm()) return;
@@ -163,39 +158,25 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
 
     setLoading(true);
 
-    try {
-      const payload = {
-        name: formData.name.trim(),
-        phone: formData.phone.replace(/\D/g, "").slice(-10),
-        email: formData.email.trim() || undefined,
-        projectId: formData.projectId,
-        remarks: formData.remarks.trim() || undefined,
-      };
+    const referenceData = {
+      ...formData,
+      phone: formData.phone.replace(/\D/g, "").slice(-10),
+      email: formData.email.trim(),
+      remarks: formData.remarks.trim(),
+    };
 
-      await CustomerPortalService.createCustomerReferral(
-        selectedBookingId,
-        payload,
-      );
+    console.log("Temporary Reference Data:", referenceData);
 
+    setTimeout(() => {
       toast.success("Reference added successfully.");
 
       setFormData(initialFormData);
       setErrors({});
       setOpen(false);
+      setLoading(false);
 
       refresh();
-    } catch (error: any) {
-      console.error("Failed to create reference:", error);
-
-      const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Unable to add reference. Please try again.";
-
-      toast.error(Array.isArray(message) ? message.join(", ") : message);
-    } finally {
-      setLoading(false);
-    }
+    }, 500);
   };
 
   return (
@@ -240,6 +221,7 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
                       placeholder="Please enter the referee name"
                       disabled={loading}
                     />
+
                     {errors.name && (
                       <FieldErrorText>{errors.name}</FieldErrorText>
                     )}
@@ -265,6 +247,7 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
                       disabled={loading}
                       maxLength={15}
                     />
+
                     {errors.phone && (
                       <FieldErrorText>{errors.phone}</FieldErrorText>
                     )}
@@ -292,6 +275,7 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
                       placeholder="me@example.com"
                       disabled={loading}
                     />
+
                     {errors.email && (
                       <FieldErrorText>{errors.email}</FieldErrorText>
                     )}
@@ -308,17 +292,13 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
                   </FieldLabel>
 
                   <Stack flex="1" gap={1}>
-                    <NativeSelectRoot disabled={loading || projectsLoading}>
+                    <NativeSelectRoot disabled={loading}>
                       <NativeSelectField
                         name="projectId"
                         value={formData.projectId}
                         onChange={handleChange}
                       >
-                        <option value="">
-                          {projectsLoading
-                            ? "Loading projects..."
-                            : "Select Project"}
-                        </option>
+                        <option value="">Select Project</option>
 
                         {projects.map((project) => (
                           <option key={project.id} value={project.id}>
@@ -334,7 +314,9 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
                   </Stack>
                 </FieldRoot>
 
-                <FieldRoot orientation={{ base: "vertical", md: "horizontal" }}>
+                <FieldRoot
+                  orientation={{ base: "vertical", md: "horizontal" }}
+                >
                   <FieldLabel>
                     Remarks
                     <Badge size="xs" variant="surface">
@@ -373,14 +355,18 @@ const ReferenceModal: React.FC<ReferenceModalProps> = ({
                 bg="green.600"
                 size="sm"
                 loading={loading}
-                disabled={projectsLoading || !selectedBookingId}
+                disabled={!selectedBookingId}
               >
                 Submit
               </Button>
             </DialogFooter>
 
             <DialogCloseTrigger asChild>
-              <CloseButton size="sm" onClick={handleClose} disabled={loading} />
+              <CloseButton
+                size="sm"
+                onClick={handleClose}
+                disabled={loading}
+              />
             </DialogCloseTrigger>
           </DialogContent>
         </DialogPositioner>

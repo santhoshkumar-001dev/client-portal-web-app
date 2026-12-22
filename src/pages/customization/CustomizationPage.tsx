@@ -52,7 +52,7 @@ const CustomizationPage = () => {
   };
 
   useEffect(() => {
-    if (userBookingData?.isCustomizationFeasibilityChecked) {
+    if (userBookingData[0]?.isCustomizationFeasibilityChecked) {
       getData();
     } else {
       setLoading(false);
@@ -89,35 +89,9 @@ const CustomizationChoosePage = ({
 }: {
   setCustomizationData: React.Dispatch<React.SetStateAction<CusRowType | null>>;
 }) => {
-  // const { user } = useAuth();
+
   const { userBookingData } = useBookingData();
 
-  // const [btnLoading, setBtnLoading] = useState<boolean>(false);
-  // const onNoClicked = async () => {
-  //   const dataToSend = {
-  //     bookingToken: user?.bookingToken,
-  //     needCustomization: true,
-  //   };
-  //   try {
-  //     setBtnLoading(true);
-
-  //     const response = await customerPortalAxiosInstance.post(
-  //       "/customization/create-customization-request",
-  //       dataToSend
-  //     );
-
-  //     console.log(response);
-
-  //     if (response.status == 200) {
-  //       updateBookingData(response.data.bookingData);
-  //       toast.success("Response Sent Successfully");
-  //     }
-  //   } catch (err) {
-  //     showErrorToast(err);
-  //   } finally {
-  //     setBtnLoading(false);
-  //   }
-  // };
   return (
     <Box
       className="customization-banner"
@@ -143,7 +117,7 @@ const CustomizationChoosePage = ({
         justifyContent={"center"}
         alignItems={"center"}
       >
-        {!userBookingData?.isCustomizationFeasibilityChecked && (
+        {!userBookingData[0]?.isCustomizationFeasibilityChecked && (
           <VStack>
             <Text
               fontSize={32}

@@ -6,7 +6,41 @@ import type {
   CostSheetType,
   ProjectCostDataMap,
 } from "./crmTypes";
-import type { BACKEND_VISIT_KEYS, RevisitDataType } from "@/types/revisit";
+import type { RevisitDataType } from "@/types/alltypes.types";
+
+export interface BACKEND_VISIT_KEYS {
+  bookingId: string;
+  clientName: string;
+  token: string;
+  createdAt: string;
+  createdBy: string;
+  createdBySoftware: string;
+  visitDate: string;
+  visitTime: string;
+  visitRemarks: string;
+  status: string;
+  visitNo: number | string;
+  unitNo: string;
+
+  cancelledOn?: string | null;
+  cancelledBy?: string | null;
+  cancelledReason?: string | null;
+
+  rejectedBy?: string | null;
+  rejectedOn?: string | null;
+  rejectedReason?: string | null;
+
+  reScheduledVisitDate?: string | null;
+  reScheduledVisitDateTime?: string | null;
+  reScheduledVisitTime?: string | null;
+  rescheduledBy?: string | null;
+  rescheduledOn?: string | null;
+  rescheduledRemarks?: string | null;
+
+  completedBy?: string | null;
+  completedOn?: string | null;
+  completedReason?: string | null;
+}
 
 export const colorPalette = [
   "red",
@@ -24,29 +58,41 @@ export const pickPalette = (name: string) => {
   const index = name.charCodeAt(0) % colorPalette.length;
   return colorPalette[index];
 };
-export const filterParams = {
-  comparator: (filterLocalDateAtMidnight: any, cellValue: any) => {
-    var dateAsString = cellValue;
-    if (dateAsString == null) return -1;
-    var dateParts = dateAsString.split("-");
 
-    var cellDate = new Date(
+export const filterParams = {
+  comparator: (
+    filterLocalDateAtMidnight: Date,
+    cellValue: string | null | undefined,
+  ): number => {
+    if (!cellValue) return -1;
+
+    const dateParts = cellValue.split("-");
+
+    if (dateParts.length !== 3) return -1;
+
+    const cellDate = new Date(
       Number(dateParts[0]),
       Number(dateParts[1]) - 1,
       Number(dateParts[2]),
     );
 
+    if (Number.isNaN(cellDate.getTime())) return -1;
+
     if (filterLocalDateAtMidnight.getTime() === cellDate.getTime()) {
       return 0;
     }
+
     if (cellDate < filterLocalDateAtMidnight) {
       return -1;
     }
+
     if (cellDate > filterLocalDateAtMidnight) {
       return 1;
     }
+
     return 0;
   },
+
   inRangeFloatingFilterDateFormat: "Do MMM YYYY",
 };
 
@@ -55,17 +101,20 @@ interface TimeStamp {
   nanoseconds: number;
 }
 
-export function timeStampToDate(timeStamp: TimeStamp, type: string) {
+export function timeStampToDate(timeStamp: TimeStamp, type: string): string {
   try {
     const date = fromUnixTime(timeStamp?.seconds);
-    let formatedDate = "NA";
+
     if (type === "date") {
-      formatedDate = format(date, "dd-MM-yyyy");
-    } else if (type === "datetime") {
-      formatedDate = format(date, "dd-MM-yyyy , HH:mm a");
+      return format(date, "dd-MM-yyyy");
     }
-    return formatedDate;
-  } catch (err) {
+
+    if (type === "datetime") {
+      return format(date, "dd-MM-yyyy, hh:mm a");
+    }
+
+    return "NA";
+  } catch {
     return "NA";
   }
 }
@@ -298,7 +347,7 @@ export const conversionAppData = (
     });
 
     return conData;
-  } catch (err) {
+  } catch {
     return {};
   }
 };
@@ -317,17 +366,24 @@ export const stringToInputValue = (dateString: string) => {
   return date.toISOString().slice(0, 10);
 };
 
-export const dateConvertForInput = (timestamp: any) => {
+interface TimestampInput {
+  seconds: number;
+  nanoseconds?: number;
+}
+
+export const dateConvertForInput = (
+  timestamp: string | TimestampInput | null | undefined,
+): string => {
   try {
-    if (!timestamp) {
-      return "";
-    } else if (typeof timestamp === "string") {
+    if (!timestamp) return "";
+
+    if (typeof timestamp === "string") {
       return timestamp;
-    } else {
-      const date = fromUnixTime(timestamp.seconds);
-      return format(date, "yyyy-MM-dd");
     }
-  } catch (err) {
+
+    const date = fromUnixTime(timestamp.seconds);
+    return format(date, "yyyy-MM-dd");
+  } catch {
     return "NA";
   }
 };
@@ -341,7 +397,7 @@ export const emailValidation = (email: string) => {
   try {
     const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return regex.test(email);
-  } catch (err) {
+  } catch {
     return false;
   }
 };
@@ -351,18 +407,40 @@ export const validateMobile = (mobile: string) => {
   return regex.test(mobile);
 };
 
-export const isValidAadharNumber = (aadharNumber: any) => {
+export const isValidAadharNumber = (aadharNumber: string): boolean => {
   const aadharPattern = /^\d{12}$/;
   return aadharPattern.test(aadharNumber);
 };
 
-export const validPanCardNumber = (panNo: any) => {
-  const panRex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-  return panRex.test(panNo);
+export const validPanCardNumber = (panNo: string): boolean => {
+  const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+  return panRegex.test(panNo);
 };
 
-export const showErrorToast = (err: any) => {
-  toast.error(err?.response?.data?.message || "Something went wrong !");
+export const showErrorToast = (err: unknown): void => {
+  if (typeof err === "object" && err !== null && "response" in err) {
+    const response = err.response;
+
+    if (
+      typeof response === "object" &&
+      response !== null &&
+      "data" in response
+    ) {
+      const responseData = response.data;
+
+      if (
+        typeof responseData === "object" &&
+        responseData !== null &&
+        "message" in responseData &&
+        typeof responseData.message === "string"
+      ) {
+        toast.error(responseData.message);
+        return;
+      }
+    }
+  }
+
+  toast.error("Something went wrong!");
 };
 
 export const formatIndianAmt = (amount: number) => {
@@ -438,8 +516,8 @@ export const RevisitformatterFunc = (
     completedReason,
   } = data;
 
-  let returnData: RevisitDataType = {
-    bookingToken: bookingId,
+  const returnData: RevisitDataType = {
+    bookingId: bookingId,
     token,
     clientName: clientName,
     createdAt,
@@ -464,6 +542,7 @@ export const RevisitformatterFunc = (
       remarks: cancelledReason,
     };
   }
+
   if (rejectedBy && rejectedOn && rejectedReason) {
     returnData["rejectedData"] = {
       rejectedAt: rejectedOn,
@@ -496,8 +575,6 @@ export const RevisitformatterFunc = (
       };
     }
   }
-
-  console.log(returnData);
 
   return returnData;
 };

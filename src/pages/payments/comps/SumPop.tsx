@@ -17,7 +17,7 @@ const SumPop = (props: { flatValues: FlatValuesTypes }) => {
 
   // const allowedProject = ["Square"];
   const [cumulative] = useState({
-    scheme: userBookingData?.selectedScheme || "",
+    scheme: userBookingData[0]?.selectedScheme || "",
     totalGstValue: 0,
     totalFlatCost: flatValues.totalFlatValue || 0,
     totalAgreementCost: flatValues.totalAgreementValue || 0,

@@ -1,13 +1,5 @@
-
 import { useEffect, useMemo, useState } from "react";
-import {
-  Box,
-  Button,
-  HStack,
-  Image,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
+import { Box, Button, HStack, Image, Text, VStack } from "@chakra-ui/react";
 import {
   LuChevronLeft,
   LuChevronRight,
@@ -15,10 +7,7 @@ import {
   LuFile,
   LuRotateCw,
 } from "react-icons/lu";
-import {
-  MdOutlineFullscreen,
-  MdOutlineFullscreenExit,
-} from "react-icons/md";
+import { MdOutlineFullscreen, MdOutlineFullscreenExit } from "react-icons/md";
 
 export interface PreviewFile {
   fileName: string;
@@ -29,22 +18,17 @@ export interface PreviewFile {
 interface CustomerFilePreviewProps {
   files: PreviewFile[];
   onClose: () => void;
+  initialIndex?: number;
 }
 
-const CustomerFilePreview = ({
-  files,
-  onClose,
-}: CustomerFilePreviewProps) => {
-  const [activeIndex, setActiveIndex] = useState(0);
+const CustomerFilePreview = ({ files, onClose , initialIndex = 0,}: CustomerFilePreviewProps) => {
+  const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [rotation, setRotation] = useState(0);
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
-  const activeFile = useMemo(
-    () => files[activeIndex],
-    [files, activeIndex],
-  );
+  const activeFile = useMemo(() => files[activeIndex], [files, activeIndex]);
 
   const isImage = activeFile?.fileType?.startsWith("image/");
   const isPdf = activeFile?.fileType?.includes("pdf");
@@ -119,9 +103,7 @@ const CustomerFilePreview = ({
               <Button
                 size="sm"
                 variant="subtle"
-                onClick={() =>
-                  setIsFullScreen((prev) => !prev)
-                }
+                onClick={() => setIsFullScreen((prev) => !prev)}
                 title="Toggle fullscreen"
               >
                 {isFullScreen ? (
@@ -134,9 +116,7 @@ const CustomerFilePreview = ({
               <Button
                 size="sm"
                 variant="subtle"
-                onClick={() =>
-                  setRotation((prev) => (prev + 90) % 360)
-                }
+                onClick={() => setRotation((prev) => (prev + 90) % 360)}
                 title="Rotate image"
               >
                 <LuRotateCw />

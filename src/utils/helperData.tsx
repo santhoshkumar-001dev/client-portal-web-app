@@ -1,5 +1,4 @@
 
-import type { RevisitDataType } from "@/types/revisit";
 import { Icon } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 
@@ -56,7 +55,7 @@ export const detailsActionTab: DetailsActionsTab[] = [
 ];
 
 
-export const templateAllInputs: any = {
+export const templateAllInputs = {
   __ApplicantTitle: {
     comp: "select",
     label: "Title",
@@ -718,7 +717,7 @@ export const coAppMapping = {
   __CoApplicantResidential: "Residential",
 };
 
-export const applicantAllowedKeys: any = [
+export const applicantAllowedKeys = [
   "__ApplicantTitle",
   "__ApplicantName",
   "__BookedDate",
@@ -751,7 +750,7 @@ export const applicantAllowedKeys: any = [
   "__ExistingCustomerProject_And_apartmentNo",
 ];
 
-export const coApplicantAllowedkeys: any = [
+export const coApplicantAllowedkeys = [
   "__CoApplicantTitle",
   "__CoApplicantName",
   "__CoApplicantDOB",
@@ -772,7 +771,7 @@ export const coApplicantAllowedkeys: any = [
   "__CoApplicantResidential",
 ];
 
-export const excelKeyConstruct: any = {
+export const excelKeyConstruct = {
   payments: {
     allowedKeys: [
       "paymentCount",
@@ -934,7 +933,7 @@ export const excelKeyConstruct: any = {
   },
 };
 
-export const dummyRevisitData: RevisitDataType[] = [
+export const dummyRevisitData = [
   {
     clientName: "merlyn",
     createdBy: "Janani T",

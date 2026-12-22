@@ -1,9 +1,9 @@
-import type { CustomerNotificationType } from "@/types/notification";
+import type { NotificationType } from "@/types/alltypes.types";
 import { useLocation } from "react-router-dom";
 
 const useNotificationState = () => {
   const location = useLocation();
-  const notificationState: CustomerNotificationType | null =
+  const notificationState: NotificationType | null =
     location.state?.notify;
 
   return {

@@ -1,21 +1,26 @@
-import { Button } from "@/components/ui/button";
-import { CloseButton } from "@/components/ui/close-button";
-import { useAuth } from "@/hooks/AuthProvider";
-import { customerPortalAxiosInstance } from "@/lib/axios/crmAxiosInstance";
-import type { BACKEND_VISIT_KEYS, RevisitDataType } from "@/types/revisit";
-import type { BookingsTabData, ErrorToastType } from "@/utils/crmTypes";
-import { RevisitformatterFunc, showErrorToast } from "@/utils/HelperFunctions";
-import { Alert, Dialog, Field, Portal, Textarea } from "@chakra-ui/react";
-import { useState } from "react";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
+
+import { Button } from "@/components/ui/button";
+import { CloseButton } from "@/components/ui/close-button";
+import type { RevisitDataType } from "@/types/alltypes.types";
+
+import {
+  Alert,
+  Dialog,
+  Field,
+  Portal,
+  Textarea,
+} from "@chakra-ui/react";
+
 import { useRevisitContext } from "../RevisitPage";
-import { useBookingData } from "@/hooks/BookingDataProvider";
 
 interface CancelRevisitFormType {
   remarks: string;
 }
+
 const CancelRevisitModal = ({
   data: visitData,
   closeModal,
@@ -23,54 +28,44 @@ const CancelRevisitModal = ({
   data: RevisitDataType;
   closeModal: () => void;
 }) => {
-  const { updateBookingData } = useBookingData();
-  const { token } = useAuth();
   const { setRevisitData } = useRevisitContext();
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<CancelRevisitFormType>();
 
-  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = async (data: CancelRevisitFormType) => {
+  const onSubmit = (formData: CancelRevisitFormType) => {
     try {
       setSubmitting(true);
 
-      const dataToSend = {
-        userAuthtoken: token,
-        remarks: data.remarks,
-      };
+      setRevisitData((prev) =>
+        prev.map((visit) =>
+          visit.id === visitData.id
+            ? {
+                ...visit,
+                status: "cancelled",
+                cancelledData: {
+                  remarks: formData.remarks,
+                  cancelledBy: "You",
+                },
+              }
+            : visit,
+        ),
+      );
 
-      const response = await customerPortalAxiosInstance.patch<{
-        bookingData: BookingsTabData;
-        message: string;
-        success: boolean;
-        visitData: BACKEND_VISIT_KEYS;
-      }>(`/visit/cancel/${visitData.token}`, dataToSend);
-
-      if (response.data.success) {
-        console.log(response);
-
-        // Success Block
-        toast.success(response.data.message);
-        // TODO: Set Booking Tab Data
-        const formatted: RevisitDataType = RevisitformatterFunc(
-          response.data.visitData,
-        );
-        setRevisitData((prev) =>
-          prev.map((d) => (d.token == formatted.token ? formatted : d)),
-        );
-        updateBookingData(response.data.bookingData);
-        closeModal();
-      }
-    } catch (err) {
-      showErrorToast(err as ErrorToastType);
+      toast.success("Visit request cancelled successfully.");
+      closeModal();
+    } catch {
+      toast.error("Unable to cancel the visit request.");
     } finally {
       setSubmitting(false);
     }
   };
+
   return (
     <Dialog.Root
       defaultOpen
@@ -79,11 +74,13 @@ const CancelRevisitModal = ({
     >
       <Portal>
         <Dialog.Backdrop />
+
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Header>
               <Dialog.Title>Are you sure?</Dialog.Title>
             </Dialog.Header>
+
             <Dialog.Body spaceY={3}>
               <Alert.Root status="warning">
                 <Alert.Indicator />
@@ -93,28 +90,35 @@ const CancelRevisitModal = ({
                 </Alert.Title>
               </Alert.Root>
 
-              {/* <Separator orientation={"horizontal"} /> */}
-              {/* Textarea */}
               <Field.Root invalid={!!errors.remarks}>
                 <Field.Label>Remarks</Field.Label>
+
                 <Textarea
                   placeholder="Please provide any specific details for your cancellation."
                   {...register("remarks", {
                     required: "Remarks is required",
                   })}
                 />
-                {/* <Field.HelperText>A short description of yourself</Field.HelperText> */}
-                <Field.ErrorText>{errors.remarks?.message}</Field.ErrorText>
+
+                <Field.ErrorText>
+                  {errors.remarks?.message}
+                </Field.ErrorText>
               </Field.Root>
             </Dialog.Body>
+
             <Dialog.Footer>
               <Dialog.ActionTrigger asChild>
                 <Button variant="outline">Close</Button>
               </Dialog.ActionTrigger>
-              <Button loading={submitting} onClick={handleSubmit(onSubmit)}>
+
+              <Button
+                loading={submitting}
+                onClick={handleSubmit(onSubmit)}
+              >
                 Cancel
               </Button>
             </Dialog.Footer>
+
             <Dialog.CloseTrigger asChild>
               <CloseButton size="sm" />
             </Dialog.CloseTrigger>

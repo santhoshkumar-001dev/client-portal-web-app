@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Box,
@@ -18,10 +17,12 @@ import { PageLoader } from "@/components/PageLoader";
 import { useBookingData } from "@/hooks/BookingDataProvider";
 import { useAuthStore } from "@/store/useAuthStrore";
 import { CustomerPortalService } from "@/services/allservices.service";
+
 import type {
   CustomerInterestStatement,
   CustomerInterestResponse,
 } from "@/types/alltypes.types";
+
 import type { PreviewFile } from "@/pages/agrementProgress/CustomerFilePreview";
 import { EmptyState } from "@/components/ui/empty-state";
 import ErrorPage from "@/lib/errorBoundary/ErrorPage";
@@ -41,6 +42,13 @@ const formatDate = (value?: string | null) => {
   });
 };
 
+// Type guard for files with valid URLs.
+type InterestFile = NonNullable<CustomerInterestStatement["files"]>[number];
+
+const isValidFile = (
+  file: InterestFile,
+): file is InterestFile & { url: string } => Boolean(file.url);
+
 const InterestLetter = () => {
   const { selectedBookingId, selectedBooking } = useBookingData();
   const customer = useAuthStore((state) => state.customer);
@@ -58,6 +66,8 @@ const InterestLetter = () => {
     if (!selectedBookingId) {
       setInterestData(null);
       setLoading(false);
+      setError(false);
+      setPreviewFiles(null);
       return;
     }
 
@@ -89,7 +99,7 @@ const InterestLetter = () => {
       }
     };
 
-    getInterestData();
+    void getInterestData();
 
     return () => {
       cancelled = true;
@@ -98,7 +108,7 @@ const InterestLetter = () => {
 
   const fileBtnHandler = (item: CustomerInterestStatement) => {
     const files: PreviewFile[] = (item.files ?? [])
-      .filter((file) => !!file.url)
+      .filter(isValidFile)
       .map((file) => ({
         fileName: file.fileName,
         fileType: file.fileType,
@@ -183,49 +193,17 @@ const InterestLetter = () => {
             >
               <Table.Header>
                 <Table.Row textWrap="nowrap">
-                  <Table.ColumnHeader>
-                    Booked On
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    Particulars
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    Total Flat Cost
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    Last Closing Balance
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    Interest Amount
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    Interest Waived
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    GST
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    Total Interest
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    Raised By
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    Raised On
-                  </Table.ColumnHeader>
-
-                  <Table.ColumnHeader>
-                    File
-                  </Table.ColumnHeader>
+                  <Table.ColumnHeader>Booked On</Table.ColumnHeader>
+                  <Table.ColumnHeader>Particulars</Table.ColumnHeader>
+                  <Table.ColumnHeader>Total Flat Cost</Table.ColumnHeader>
+                  <Table.ColumnHeader>Last Closing Balance</Table.ColumnHeader>
+                  <Table.ColumnHeader>Interest Amount</Table.ColumnHeader>
+                  <Table.ColumnHeader>Interest Waived</Table.ColumnHeader>
+                  <Table.ColumnHeader>GST</Table.ColumnHeader>
+                  <Table.ColumnHeader>Total Interest</Table.ColumnHeader>
+                  <Table.ColumnHeader>Raised By</Table.ColumnHeader>
+                  <Table.ColumnHeader>Raised On</Table.ColumnHeader>
+                  <Table.ColumnHeader>File</Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>
 
@@ -280,7 +258,7 @@ const InterestLetter = () => {
                         size="xs"
                         px={4}
                         colorPalette="yellow"
-                        disabled={!item.files?.some((file) => file.url)}
+                        disabled={!item.files?.some(isValidFile)}
                         onClick={() => fileBtnHandler(item)}
                       >
                         File

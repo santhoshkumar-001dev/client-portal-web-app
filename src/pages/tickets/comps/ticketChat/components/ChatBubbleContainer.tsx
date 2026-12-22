@@ -1,5 +1,4 @@
 import { memo } from "react";
-import type { ChatType } from "@/types/ticketChatType";
 import { useAuth } from "@/hooks/AuthProvider";
 import {
   Avatar,
@@ -14,6 +13,20 @@ import { TiArrowBack, TiArrowForward } from "react-icons/ti";
 import FilesComp from "../fileComp/FilesComp";
 import ReplyBubble from "./ReplyBubble";
 import { pickPalette } from "@/utils/HelperFunctions";
+import type { ChatFileDetailsType } from "@/pages/customization/utils/types";
+
+export interface ChatType {
+  token: string;
+  userName: string;
+  message: string;
+  createdAt: string;
+
+  type?: string;
+  reply?: boolean;
+  pinnedChatToken?: string | null;
+
+  fileDetails?: ChatFileDetailsType[] | null;
+}
 
 const ChatBubbleContainer = memo(
   ({

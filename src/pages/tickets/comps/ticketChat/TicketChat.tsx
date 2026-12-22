@@ -8,12 +8,7 @@ import {
   VStack,
   Spinner,
 } from "@chakra-ui/react";
-import {
-  LuFile,
-  LuMessagesSquare,
-  LuSend,
-  LuX,
-} from "react-icons/lu";
+import { LuFile, LuMessagesSquare, LuSend, LuX } from "react-icons/lu";
 import { MdAttachFile } from "react-icons/md";
 
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,8 +33,9 @@ const TicketChat = ({
 
   const refreshMessages = async () => {
     try {
-      const response =
-        await CustomerPortalService.getCustomerTicketDetail(ticketData.id);
+      const response = await CustomerPortalService.getCustomerTicketDetail(
+        ticketData.id,
+      );
 
       setMessages(response.messages ?? []);
     } catch (error) {
@@ -118,11 +114,19 @@ const TicketChat = ({
                   </Text>
                 )}
 
-                {message.attachments?.map((file) => (
-                  <Text key={file.url} fontSize="xs" mt={2}>
-                    <a href={file.url} target="_blank" rel="noreferrer">
-                      {file.fileName}
-                    </a>
+                {message.attachments?.map((file, index) => (
+                  <Text key={`${file.fileName}-${index}`} fontSize="xs" mt={2}>
+                    {file.url ? (
+                      <a
+                        href={file.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {file.fileName}
+                      </a>
+                    ) : (
+                      file.fileName
+                    )}
                   </Text>
                 ))}
 
@@ -194,7 +198,9 @@ const TicketChat = ({
                 accept="application/pdf,application/msword,image/*"
                 onChange={(event) => {
                   const selected = Array.from(event.target.files ?? []);
-                  setFiles((previous) => [...previous, ...selected].slice(0, 5));
+                  setFiles((previous) =>
+                    [...previous, ...selected].slice(0, 5),
+                  );
                   event.target.value = "";
                 }}
               />

@@ -22,7 +22,9 @@ import type { FileDetailsType } from "../customization/utils/types";
 import { IoMdDownload } from "react-icons/io";
 import { TbFileSad } from "react-icons/tb";
 import { BiSolidFilePdf } from "react-icons/bi";
-import CustomerFilePreview from "../agrementProgress/CustomerFilePreview";
+import CustomerFilePreview, {
+  type PreviewFile,
+} from "../agrementProgress/CustomerFilePreview";
 
 type FilesPreviewModelControlType = {
   defaultActive: boolean | number;
@@ -140,6 +142,17 @@ const ParentDocumentsPage = () => {
       </EmptyState.Root>
     );
   }
+
+  const previewFiles: PreviewFile[] = (filesData ?? [])
+    .filter((file): file is FileDetailsType & { url: string } =>
+      Boolean(file.url),
+    )
+    .map((file) => ({
+      fileName: file.fileName || "Unknown file",
+      fileType: file.fileType || "",
+      url: file.url,
+    }));
+
   return (
     <Box w={"full"} h={"full"}>
       <Box w="full" h="fit">
@@ -242,15 +255,18 @@ const ParentDocumentsPage = () => {
               })}
           </Grid>
         </Box>
-        {typeof control?.defaultActive === "number" && (
+        {typeof control.defaultActive === "number" && (
           <Dialog.Root
-            defaultOpen
+            open
             closeOnEscape={false}
             closeOnInteractOutside={false}
-            // onOpenChange={(details) => !details.open && closeModal()}
-            // placement={"top"}
-            size={"full"}
+            size="full"
             motionPreset="slide-in-bottom"
+            onOpenChange={(details) => {
+              if (!details.open) {
+                setControl({ defaultActive: false });
+              }
+            }}
           >
             <Portal>
               <Dialog.Backdrop />
@@ -258,15 +274,11 @@ const ParentDocumentsPage = () => {
                 <Dialog.Content>
                   <Dialog.Body p={2}>
                     <CustomerFilePreview
-                      files={filesData}
-                      defaultIndex={control.defaultActive}
-                      setControl={setControl}
+                      files={previewFiles}
+                      onClose={() => setControl({ defaultActive: false })}
+                      initialIndex={control.defaultActive}
                     />
                   </Dialog.Body>
-
-                  {/* <Dialog.CloseTrigger asChild>
-                    <CloseButton size="sm" />
-                  </Dialog.CloseTrigger> */}
                 </Dialog.Content>
               </Dialog.Positioner>
             </Portal>

@@ -1,5 +1,10 @@
+
 import { Badge, Text, VStack } from "@chakra-ui/react";
-import type { ColDef } from "ag-grid-community";
+import type {
+  ColDef,
+  ICellRendererParams,
+} from "ag-grid-community";
+
 import type { TicketType } from "../TicketsPage";
 
 const getStatusColor = (status: string) => {
@@ -25,7 +30,8 @@ export const TicketsAGCollection: Record<string, ColDef<TicketType>> = {
     field: "ticketNo",
     headerName: "Ticket ID",
     width: 140,
-    cellRenderer: ({ value }) => value || "-",
+    cellRenderer: ({ value }: ICellRendererParams<TicketType>) =>
+      value || "-",
   },
 
   subject: {
@@ -34,7 +40,7 @@ export const TicketsAGCollection: Record<string, ColDef<TicketType>> = {
     minWidth: 300,
     flex: 1,
     autoHeight: true,
-    cellRenderer: ({ value }) =>
+    cellRenderer: ({ value }: ICellRendererParams<TicketType>) =>
       value ? (
         <VStack alignItems="flex-start" gap={2} mb={1} py={2}>
           <Text fontSize={14} lineHeight={1.3} fontWeight={500}>
@@ -50,7 +56,7 @@ export const TicketsAGCollection: Record<string, ColDef<TicketType>> = {
     field: "status",
     headerName: "Status",
     width: 150,
-    cellRenderer: ({ value }) =>
+    cellRenderer: ({ value }: ICellRendererParams<TicketType>) =>
       value ? (
         <Badge colorPalette={getStatusColor(String(value))}>
           {String(value).replaceAll("_", " ")}
@@ -64,7 +70,8 @@ export const TicketsAGCollection: Record<string, ColDef<TicketType>> = {
     field: "unitNumber",
     headerName: "Unit No",
     width: 120,
-    cellRenderer: ({ value }) => value || "-",
+    cellRenderer: ({ value }: ICellRendererParams<TicketType>) =>
+      value || "-",
   },
 
   createdAt: {
@@ -72,7 +79,7 @@ export const TicketsAGCollection: Record<string, ColDef<TicketType>> = {
     headerName: "Created At",
     width: 160,
     filter: "agDateColumnFilter",
-    valueFormatter: ({ value }) =>
+    valueFormatter: ({ value }: { value: string | null | undefined }) =>
       value ? new Date(value).toLocaleDateString() : "-",
   },
 };

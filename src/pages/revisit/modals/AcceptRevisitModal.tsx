@@ -1,5 +1,8 @@
-import { useAuth } from "@/hooks/AuthProvider";
-import type { BACKEND_VISIT_KEYS, RevisitDataType } from "@/types/revisit";
+
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { FaRegCalendarCheck } from "react-icons/fa";
+
 import {
   Alert,
   Button,
@@ -9,19 +12,12 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { FaRegCalendarCheck } from "react-icons/fa";
+
+import type { RevisitDataType } from "@/types/alltypes.types";
+
 import DateTimeInfoComp from "../components/DateTimeInfoComp";
-import { useState } from "react";
-import { customerPortalAxiosInstance } from "@/lib/axios/crmAxiosInstance";
-import { RevisitformatterFunc, showErrorToast } from "@/utils/HelperFunctions";
-import type { ErrorToastType } from "@/utils/crmTypes";
-import toast from "react-hot-toast";
 import { useRevisitContext } from "../RevisitPage";
-// interface AcceptReVisitObjectType {
-//   id: string;
-//   visitNo: number | string;
-//   acceptedBy: string;
-// }
+
 const AcceptRevisitModal = ({
   data,
   closeModal,
@@ -29,36 +25,28 @@ const AcceptRevisitModal = ({
   data: RevisitDataType;
   closeModal: () => void;
 }) => {
-  const { token } = useAuth();
   const { setRevisitData } = useRevisitContext();
-  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const onsubmit = async () => {
-    setSubmitting(true);
-
+  const onSubmit = () => {
     try {
-      const response = await customerPortalAxiosInstance.patch<{
-        message: string;
-        success: boolean;
-        visitData: BACKEND_VISIT_KEYS;
-      }>(`visit/accept/${data.token}?auth=${token}`);
-      if (response.data.success) {
-        console.log(response);
+      setSubmitting(true);
 
-        // Success Block
-        toast.success(response.data.message);
+      setRevisitData((prev) =>
+        prev.map((visit) =>
+          visit.id === data.id
+            ? {
+                ...visit,
+                status: "scheduled",
+              }
+            : visit,
+        ),
+      );
 
-        // TODO: Set Booking Tab Data
-        const formatted: RevisitDataType = RevisitformatterFunc(
-          response.data.visitData,
-        );
-        setRevisitData((prev) =>
-          prev.map((d) => (d.token == formatted.token ? formatted : d)),
-        );
-        closeModal();
-      }
-    } catch (err) {
-      showErrorToast(err as ErrorToastType);
+      toast.success("Visit request accepted successfully.");
+      closeModal();
+    } catch {
+      toast.error("Unable to accept the visit request.");
     } finally {
       setSubmitting(false);
     }
@@ -68,30 +56,31 @@ const AcceptRevisitModal = ({
     <Dialog.Root
       defaultOpen
       onOpenChange={(details) => !details.open && closeModal()}
-      placement={"top"}
+      placement="top"
       motionPreset="slide-in-bottom"
     >
       <Portal>
         <Dialog.Backdrop />
+
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Header>
-              <Dialog.Title fontSize={18} fontWeight={"semibold"}>
+              <Dialog.Title fontSize={18} fontWeight="semibold">
                 Visit No : {data.visitNo}
               </Dialog.Title>
             </Dialog.Header>
+
             <Dialog.Body spaceY={6}>
               <VStack
-                // p={6}
-                // border={" 2px dashed "}
-                borderColor={"green"}
-                rounded={"lg"}
+                borderColor="green"
+                rounded="lg"
                 m={2}
-                alignItems={"start"}
+                alignItems="start"
               >
-                <Text fontSize={"md"} fontWeight={600}>
-                  Your Visit will be Scheduling on:
+                <Text fontSize="md" fontWeight={600}>
+                  Your Visit will be Scheduled on:
                 </Text>
+
                 {data.reScheduled ? (
                   <DateTimeInfoComp
                     date={data.reScheduled.reScheduledVisitDate}
@@ -104,6 +93,7 @@ const AcceptRevisitModal = ({
                   />
                 )}
               </VStack>
+
               <Alert.Root
                 borderStartWidth="3px"
                 borderStartColor="colorPalette.600"
@@ -111,10 +101,12 @@ const AcceptRevisitModal = ({
                 colorPalette="green"
               >
                 <Alert.Indicator />
+
                 <Alert.Content>
                   <Alert.Title>
                     Please confirm if you want to accept this visit request.
                   </Alert.Title>
+
                   <Alert.Description>
                     By accepting, you acknowledge that the visit will be
                     scheduled as per the provided date and time, and any
@@ -123,19 +115,19 @@ const AcceptRevisitModal = ({
                 </Alert.Content>
               </Alert.Root>
             </Dialog.Body>
+
             <Dialog.Footer>
-              {/* <Dialog.ActionTrigger asChild>
-                <Button variant="outline">Cancel</Button>
-              </Dialog.ActionTrigger> */}
               <Button
-                variant={"solid"}
-                colorPalette={"green"}
+                variant="solid"
+                colorPalette="green"
                 loading={submitting}
-                onClick={onsubmit}
+                onClick={onSubmit}
               >
-                <FaRegCalendarCheck /> Accept
+                <FaRegCalendarCheck />
+                Accept
               </Button>
             </Dialog.Footer>
+
             <Dialog.CloseTrigger asChild>
               <CloseButton size="sm" />
             </Dialog.CloseTrigger>

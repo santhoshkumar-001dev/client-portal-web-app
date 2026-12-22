@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Box,
@@ -13,15 +12,24 @@ import { PageLoader } from "@/components/PageLoader";
 import { useBookingData } from "@/hooks/BookingDataProvider";
 import { useAuthStore } from "@/store/useAuthStrore";
 import { CustomerPortalService } from "@/services/allservices.service";
+
 import type {
   CustomerDemandItem,
   CustomerDemandsResponse,
 } from "@/types/alltypes.types";
+
 import type { PreviewFile } from "@/pages/agrementProgress/CustomerFilePreview";
+import CustomerFilePreview from "@/pages/agrementProgress/CustomerFilePreview";
 import ErrorPage from "@/lib/errorBoundary/ErrorPage";
 
 import DemandTable from "./DemandTable";
-import CustomerFilePreview from "@/pages/agrementProgress/CustomerFilePreview";
+
+// Type guard: ensures file URL is a non-empty string.
+const isValidFile = (
+  file: NonNullable<CustomerDemandItem["files"]>[number],
+): file is NonNullable<CustomerDemandItem["files"]>[number] & {
+  url: string;
+} => Boolean(file.url);
 
 const DemandMain = () => {
   const { selectedBookingId, selectedBooking } = useBookingData();
@@ -39,6 +47,8 @@ const DemandMain = () => {
     if (!selectedBookingId) {
       setDemandData(null);
       setLoading(false);
+      setError(false);
+      setPreviewFiles(null);
       return;
     }
 
@@ -70,7 +80,7 @@ const DemandMain = () => {
       }
     };
 
-    getDemandData();
+    void getDemandData();
 
     return () => {
       cancelled = true;
@@ -79,7 +89,7 @@ const DemandMain = () => {
 
   const fileBtnHandler = (item: CustomerDemandItem) => {
     const files: PreviewFile[] = (item.files ?? [])
-      .filter((file) => !!file.url)
+      .filter(isValidFile)
       .map((file) => ({
         fileName: file.fileName,
         fileType: file.fileType,
